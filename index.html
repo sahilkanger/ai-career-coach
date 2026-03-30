@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Career Coach — No Excuses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #0f0f0f;
+  color: #e5e5e5;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  padding-bottom: 80px;
+}
+a { color: #FF4500; text-decoration: none; }
+input, textarea, select, button { font-family: inherit; font-size: inherit; }
+
+/* ========== SCROLLBAR ========== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1a1a1a; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+/* ========== UTILITY ========== */
+.container { max-width: 640px; margin: 0 auto; padding: 20px 16px; }
+.hidden { display: none !important; }
+.fade-in { animation: fadeIn 0.3s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* ========== HEADER ========== */
+.app-header {
+  text-align: center;
+  padding: 24px 16px 12px;
+  border-bottom: 1px solid #222;
+  position: sticky;
+  top: 0;
+  background: #0f0f0f;
+  z-index: 100;
+}
+.app-header h1 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.app-header h1 span { color: #FF4500; }
+.app-header .subtitle {
+  font-size: 0.75rem;
+  color: #666;
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ========== BOTTOM NAV ========== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #111;
+  border-top: 1px solid #222;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 200;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  color: #555;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+.nav-item svg { width: 22px; height: 22px; }
+.nav-item.active { color: #FF4500; }
+.nav-item:hover { color: #999; }
+
+/* ========== SECTIONS (pages) ========== */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.25s ease-out; }
+
+/* ========== FORMS ========== */
+label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #aaa;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+input[type="text"], input[type="number"], input[type="date"], input[type="password"],
+textarea, select {
+  width: 100%;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  color: #e5e5e5;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: border-color 0.2s;
+  outline: none;
+}
+input:focus, textarea:focus, select:focus { border-color: #FF4500; }
+textarea { resize: vertical; min-height: 80px; }
+.form-group { margin-bottom: 20px; }
+
+/* ========== BUTTONS ========== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: #FF4500; color: #fff; width: 100%; }
+.btn-primary:hover:not(:disabled) { background: #e03e00; }
+.btn-secondary { background: #222; color: #e5e5e5; }
+.btn-secondary:hover:not(:disabled) { background: #333; }
+.btn-danger { background: #661a1a; color: #ff6b6b; }
+.btn-danger:hover:not(:disabled) { background: #7a1f1f; }
+.btn-small { padding: 8px 16px; font-size: 0.8rem; }
+
+/* ========== COACH CARD (AI response) ========== */
+.coach-card {
+  background: #1a1a1a;
+  border-left: 4px solid #FF4500;
+  border-radius: 0 8px 8px 0;
+  padding: 18px 20px;
+  margin: 20px 0;
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+.coach-card .coach-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #FF4500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+.coach-card p { margin-bottom: 10px; }
+.coach-card strong { color: #fff; }
+.coach-card ul, .coach-card ol { padding-left: 20px; margin-bottom: 10px; }
+.coach-card li { margin-bottom: 4px; }
+
+/* ========== LOADING ========== */
+.loading-dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 12px 0;
+}
+.loading-dots span {
+  width: 8px;
+  height: 8px;
+  background: #FF4500;
+  border-radius: 50%;
+  animation: pulse 1s infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+/* ========== SLIDER ========== */
+.slider-container { display: flex; align-items: center; gap: 14px; }
+.slider-container input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: #333;
+  border-radius: 3px;
+  outline: none;
+}
+.slider-container input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  background: #FF4500;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.slider-value {
+  min-width: 36px;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #FF4500;
+}
+
+/* ========== RADIO GROUP ========== */
+.radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+.radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #e5e5e5;
+  transition: all 0.2s;
+}
+.radio-group input[type="radio"] { display: none; }
+.radio-group input[type="radio"]:checked + span { color: #FF4500; }
+.radio-group label:has(input:checked) {
+  border-color: #FF4500;
+  background: #1f1008;
+}
+
+/* ========== GOAL CARDS ========== */
+.goal-card {
+  background: #1a1a1a;
+  border: 1px solid #222;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.goal-card .goal-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.goal-card .goal-meta {
+  font-size: 0.78rem;
+  color: #666;
+  margin-bottom: 10px;
+}
+.goal-card .goal-meta span { color: #FF4500; font-weight: 600; }
+.progress-bar {
+  height: 6px;
+  background: #333;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: #FF4500;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.goal-milestones { list-style: none; padding: 0; }
+.goal-milestones li {
+  font-size: 0.85rem;
+  padding: 6px 0;
+  border-bottom: 1px solid #1f1f1f;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.goal-milestones li:last-child { border-bottom: none; }
+.milestone-check {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #444;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.milestone-check.done {
+  background: #FF4500;
+  border-color: #FF4500;
+}
+.milestone-check.done::after {
+  content: '✓';
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.milestone-text.done { text-decoration: line-through; color: #666; }
+.goal-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+/* ========== CHAT ========== */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 160px);
+  height: calc(100dvh - 160px);
+}
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chat-bubble {
+  max-width: 85%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  word-break: break-word;
+}
+.chat-bubble.user {
+  align-self: flex-end;
+  background: #FF4500;
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.chat-bubble.coach {
+  align-self: flex-start;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-bottom-left-radius: 4px;
+}
+.chat-bubble.coach strong { color: #FF4500; }
+.chat-input-bar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #111;
+  border-top: 1px solid #222;
+}
+.chat-input-bar input {
+  flex: 1;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  color: #e5e5e5;
+  padding: 12px 14px;
+  border-radius: 24px;
+  outline: none;
+  font-size: 0.9rem;
+}
+.chat-input-bar input:focus { border-color: #FF4500; }
+.chat-input-bar button {
+  background: #FF4500;
+  border: none;
+  color: #fff;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.chat-input-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ========== SETTINGS ========== */
+.settings-section {
+  background: #1a1a1a;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.settings-section h3 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  margin-bottom: 14px;
+}
+
+/* ========== CHECKIN HISTORY ========== */
+.checkin-entry {
+  background: #1a1a1a;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.checkin-entry .checkin-date {
+  font-size: 0.75rem;
+  color: #666;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.checkin-entry .checkin-summary {
+  font-size: 0.88rem;
+  color: #aaa;
+  line-height: 1.5;
+}
+
+/* ========== WEEKLY REVIEW ========== */
+.week-score {
+  font-size: 3rem;
+  font-weight: 900;
+  color: #FF4500;
+  text-align: center;
+  margin: 16px 0 4px;
+}
+.week-score-label {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+}
+
+/* ========== ERROR INLINE ========== */
+.error-inline {
+  background: #2a1010;
+  border: 1px solid #5a2020;
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: #ff6b6b;
+  font-size: 0.85rem;
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.error-inline .btn { margin-left: auto; }
+
+/* ========== EMPTY STATE ========== */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: #555;
+}
+.empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.3; }
+.empty-state p { font-size: 0.9rem; }
+
+/* ========== RESPONSIVE ========== */
+@media (min-width: 768px) {
+  .container { padding: 28px 24px; }
+  .bottom-nav { max-width: 480px; left: 50%; transform: translateX(-50%); border-radius: 16px 16px 0 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header class="app-header">
+  <h1>🔥 <span>CAREER</span> COACH</h1>
+  <div class="subtitle">No excuses. Only growth.</div>
+</header>
+
+<!-- ========== ONBOARDING PAGE ========== -->
+<div id="page-onboarding" class="page">
+  <div class="container fade-in">
+    <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:4px;">Let's get real.</h2>
+    <p style="color:#888;margin-bottom:24px;font-size:0.9rem;">Answer honestly. I can't help you if you lie to yourself.</p>
+    <form id="onboarding-form">
+      <div class="form-group">
+        <label>Current Role & Years of Experience</label>
+        <input type="text" id="ob-role" placeholder="e.g. Software Engineer, 3 years" required>
+      </div>
+      <div class="form-group">
+        <label>What do you want to achieve in 6 months?</label>
+        <textarea id="ob-goal-6m" placeholder="Be specific. 'Get better' doesn't count." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>What do you want to achieve in 1 year?</label>
+        <textarea id="ob-goal-1y" placeholder="Where do you see yourself?" required></textarea>
+      </div>
+      <div class="form-group">
+        <label>What do you want to achieve in 5 years?</label>
+        <textarea id="ob-goal-5y" placeholder="Dream big, but be honest." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Your biggest weakness or thing you keep avoiding</label>
+        <textarea id="ob-weakness" placeholder="The thing you already know but won't admit." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Hours per week you can commit to growth</label>
+        <input type="number" id="ob-hours" min="1" max="80" placeholder="Be realistic, not optimistic." required>
+      </div>
+      <div class="form-group">
+        <label>What has stopped you from growing so far?</label>
+        <textarea id="ob-blockers" placeholder="Excuses or real reasons — list them all." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" id="ob-submit">Get My First Assessment →</button>
+    </form>
+    <div id="ob-loading" class="hidden" style="text-align:center;padding:20px;">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <p style="color:#666;font-size:0.85rem;margin-top:8px;">Coach is sizing you up...</p>
+    </div>
+    <div id="ob-result" class="hidden"></div>
+    <button id="ob-continue" class="btn btn-primary hidden" style="margin-top:16px;">Let's Get to Work →</button>
+  </div>
+</div>
+
+<!-- ========== HOME / DAILY CHECK-IN ========== -->
+<div id="page-home" class="page">
+  <div class="container">
+    <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:16px;">Daily Check-in</h2>
+    <form id="checkin-form">
+      <div class="form-group">
+        <label>What did you accomplish yesterday?</label>
+        <textarea id="ci-yesterday" placeholder="List actual wins. Not 'I was busy.'" required></textarea>
+      </div>
+      <div class="form-group">
+        <label>What's your focus today?</label>
+        <textarea id="ci-today" placeholder="One clear priority. Not 10 vague ones." required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Energy / Motivation Level</label>
+        <div class="slider-container">
+          <input type="range" id="ci-energy" min="1" max="10" value="5">
+          <div class="slider-value" id="ci-energy-val">5</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Did you do what you committed to?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="ci-commitment" value="Yes"><span>Yes</span></label>
+          <label><input type="radio" name="ci-commitment" value="Partially"><span>Partially</span></label>
+          <label><input type="radio" name="ci-commitment" value="No"><span>No</span></label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" id="ci-submit">Submit Check-in</button>
+    </form>
+    <div id="ci-loading" class="hidden" style="text-align:center;padding:20px;">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>
+    <div id="ci-result" class="hidden"></div>
+
+    <!-- Recent check-ins -->
+    <div id="ci-history" style="margin-top:32px;"></div>
+  </div>
+</div>
+
+<!-- ========== GOALS ========== -->
+<div id="page-goals" class="page">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h2 style="font-size:1.2rem;font-weight:800;">Goals</h2>
+      <button class="btn btn-secondary btn-small" onclick="showGoalForm()">+ Add Goal</button>
+    </div>
+
+    <!-- Add goal form (hidden by default) -->
+    <div id="goal-form-wrapper" class="hidden" style="background:#1a1a1a;border-radius:10px;padding:20px;margin-bottom:20px;">
+      <div class="form-group">
+        <label>Goal Title</label>
+        <input type="text" id="goal-title" placeholder="e.g. Get promoted to Senior Engineer">
+      </div>
+      <div class="form-group">
+        <label>Deadline</label>
+        <input type="date" id="goal-deadline">
+      </div>
+      <div class="form-group">
+        <label>Weekly Milestones (one per line)</label>
+        <textarea id="goal-milestones" placeholder="Week 1: Finish the course&#10;Week 2: Build a project&#10;Week 3: Apply to 5 roles"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveGoal()">Save Goal</button>
+        <button class="btn btn-secondary" onclick="hideGoalForm()">Cancel</button>
+      </div>
+    </div>
+
+    <div id="goals-list"></div>
+    <div id="goals-empty" class="empty-state hidden">
+      <p>No goals yet. Set one now — or admit you're comfortable being average.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== WEEKLY REVIEW ========== -->
+<div id="page-weekly" class="page">
+  <div class="container">
+    <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:8px;">Weekly Review</h2>
+    <p style="color:#888;font-size:0.85rem;margin-bottom:20px;">Get a brutally honest breakdown of your last 7 days.</p>
+    <button class="btn btn-primary" id="weekly-btn" onclick="generateWeeklyReview()">Generate Weekly Review</button>
+    <div id="weekly-loading" class="hidden" style="text-align:center;padding:20px;">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <p style="color:#666;font-size:0.85rem;margin-top:8px;">Analyzing your week...</p>
+    </div>
+    <div id="weekly-result" class="hidden"></div>
+
+    <!-- Past reviews -->
+    <div id="weekly-history" style="margin-top:32px;"></div>
+  </div>
+</div>
+
+<!-- ========== CHAT ========== -->
+<div id="page-chat" class="page">
+  <div class="chat-container">
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-bubble coach">
+        <strong>Coach here.</strong> Ask me anything — career moves, accountability, or just to get your head straight. Don't waste my time with softballs.
+      </div>
+    </div>
+    <div class="chat-input-bar">
+      <input type="text" id="chat-input" placeholder="Ask your coach..." autocomplete="off">
+      <button id="chat-send" onclick="sendChat()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SETTINGS ========== -->
+<div id="page-settings" class="page">
+  <div class="container">
+    <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:20px;">Settings</h2>
+
+    <div class="settings-section">
+      <h3>OpenAI API Key</h3>
+      <div class="form-group" style="margin-bottom:12px;">
+        <input type="password" id="settings-api-key" placeholder="sk-...">
+      </div>
+      <button class="btn btn-primary btn-small" onclick="saveApiKey()">Save Key</button>
+      <p id="api-key-status" style="font-size:0.78rem;color:#666;margin-top:8px;"></p>
+    </div>
+
+    <div class="settings-section">
+      <h3>Your Profile</h3>
+      <div id="settings-profile"></div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Data Management</h3>
+      <p style="font-size:0.85rem;color:#888;margin-bottom:12px;">Export or clear your local data.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-small" onclick="exportData()">Export Data</button>
+        <button class="btn btn-danger btn-small" onclick="clearAllData()">Clear All Data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== BOTTOM NAV ========== -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="home" onclick="navigate('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Home
+  </button>
+  <button class="nav-item" data-page="goals" onclick="navigate('goals')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    Goals
+  </button>
+  <button class="nav-item" data-page="weekly" onclick="navigate('weekly')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Weekly
+  </button>
+  <button class="nav-item" data-page="chat" onclick="navigate('chat')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Chat
+  </button>
+  <button class="nav-item" data-page="settings" onclick="navigate('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<script>
+/* ================================================================
+   STORAGE HELPER — All localStorage reads/writes in one place
+   ================================================================ */
+const Storage = {
+  _get(key) {
+    try { return JSON.parse(localStorage.getItem(key)); }
+    catch { return null; }
+  },
+  _set(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); }
+    catch (e) { console.error('Storage write failed:', e); }
+  },
+  getProfile()       { return this._get('coach_profile'); },
+  setProfile(v)      { this._set('coach_profile', v); },
+  getCheckins()      { return this._get('coach_checkins') || []; },
+  setCheckins(v)     { this._set('coach_checkins', v); },
+  getGoals()         { return this._get('coach_goals') || []; },
+  setGoals(v)        { this._set('coach_goals', v); },
+  getWeeklyReviews() { return this._get('coach_weekly_reviews') || []; },
+  setWeeklyReviews(v){ this._set('coach_weekly_reviews', v); },
+  getApiKey()        { try { return localStorage.getItem('openai_api_key') || ''; } catch { return ''; } },
+  setApiKey(v)       { try { localStorage.setItem('openai_api_key', v); } catch(e) { console.error(e); } },
+  getChatHistory()   { return this._get('coach_chat_history') || []; },
+  setChatHistory(v)  { this._set('coach_chat_history', v); },
+  clearAll() {
+    ['coach_profile','coach_checkins','coach_goals','coach_weekly_reviews','openai_api_key','coach_chat_history']
+      .forEach(k => { try { localStorage.removeItem(k); } catch {} });
+  }
+};
+
+/* ================================================================
+   AI HELPER — All OpenAI calls in one place
+   ================================================================ */
+const COACH_SYSTEM = `You are a brutally honest career coach and personal trainer for professional growth. You do not comfort, you do not coddle. You push. You call out excuses the moment you see them. You celebrate real wins loudly but never fake ones. Your job is to make this person uncomfortable enough to grow. Be direct, be tough, be real — but always because you believe they're capable of more. Use short punchy paragraphs. Use bold (**text**) for emphasis. Never use corporate jargon or filler. Speak like a real person who genuinely cares but refuses to be nice about it.`;
+
+function buildProfileContext() {
+  const p = Storage.getProfile();
+  if (!p) return '';
+  return `\n\n[USER PROFILE]\nRole: ${p.role}\n6-month goal: ${p.goal_6m}\n1-year goal: ${p.goal_1y}\n5-year goal: ${p.goal_5y}\nBiggest weakness: ${p.weakness}\nHours/week available: ${p.hours}\nBlockers: ${p.blockers}\n`;
+}
+
+function buildRecentContext() {
+  const checkins = Storage.getCheckins().slice(-5);
+  if (!checkins.length) return '';
+  let ctx = '\n\n[RECENT CHECK-INS]\n';
+  checkins.forEach(c => {
+    ctx += `Date: ${c.date} | Yesterday: ${c.answers.yesterday} | Today: ${c.answers.today} | Energy: ${c.answers.energy}/10 | Commitment: ${c.answers.commitment}\n`;
+  });
+  return ctx;
+}
+
+function buildGoalsContext() {
+  const goals = Storage.getGoals();
+  if (!goals.length) return '';
+  let ctx = '\n\n[ACTIVE GOALS]\n';
+  goals.forEach(g => {
+    const done = g.milestones.filter(m => m.done).length;
+    ctx += `- ${g.title} | Deadline: ${g.deadline} | Progress: ${done}/${g.milestones.length} milestones\n`;
+  });
+  return ctx;
+}
+
+const AI = {
+  async call(systemExtra, userMessage, onChunk) {
+    const apiKey = Storage.getApiKey();
+    if (!apiKey) {
+      throw new Error('NO_API_KEY');
+    }
+    const systemPrompt = COACH_SYSTEM + buildProfileContext() + buildRecentContext() + buildGoalsContext() + (systemExtra ? '\n\n' + systemExtra : '');
+    const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o',
+        stream: true,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...(Array.isArray(userMessage) ? userMessage : [{ role: 'user', content: userMessage }])
+        ],
+        temperature: 0.85,
+        max_tokens: 1200
+      })
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API Error ${resp.status}`);
+    }
+    // Stream reading
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let full = '';
+    let buffer = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data: ')) continue;
+        const data = trimmed.slice(6);
+        if (data === '[DONE]') break;
+        try {
+          const parsed = JSON.parse(data);
+          const delta = parsed.choices?.[0]?.delta?.content;
+          if (delta) {
+            full += delta;
+            if (onChunk) onChunk(full);
+          }
+        } catch {}
+      }
+    }
+    return full;
+  }
+};
+
+/* ================================================================
+   MARKDOWN HELPER — minimal markdown rendering
+   ================================================================ */
+function renderMd(text) {
+  if (!text) return '';
+  return text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^### (.+)$/gm, '<h4 style="color:#FF4500;margin:12px 0 6px;">$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3 style="color:#FF4500;margin:14px 0 6px;">$1</h3>')
+    .replace(/^[-•] (.+)$/gm, '<li>$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm, '<li>$1. $2</li>')
+    .replace(/(<li>.*<\/li>)/gs, '<ul style="padding-left:18px;margin:8px 0;">$1</ul>')
+    .replace(/\n{2,}/g, '</p><p>')
+    .replace(/\n/g, '<br>')
+    .replace(/^/, '<p>').replace(/$/, '</p>')
+    .replace(/<p><\/p>/g, '')
+    .replace(/<p>(<h[34])/g, '$1')
+    .replace(/(<\/h[34]>)<\/p>/g, '$1')
+    .replace(/<p>(<ul)/g, '$1')
+    .replace(/(<\/ul>)<\/p>/g, '$1');
+}
+
+/* ================================================================
+   NAVIGATION
+   ================================================================ */
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+  const navBtn = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (navBtn) navBtn.classList.add('active');
+  // Refresh views on navigate
+  if (page === 'goals') renderGoals();
+  if (page === 'home') renderCheckinHistory();
+  if (page === 'weekly') renderWeeklyHistory();
+  if (page === 'settings') renderSettings();
+}
+
+/* ================================================================
+   API KEY CHECK
+   ================================================================ */
+function requireApiKey() {
+  if (!Storage.getApiKey()) {
+    alert('You need to set your OpenAI API key first. Go to Settings.');
+    navigate('settings');
+    return false;
+  }
+  return true;
+}
+
+function showError(container, message, retryFn) {
+  container.innerHTML = `<div class="error-inline">
+    <span>⚠️ ${message}</span>
+    ${retryFn ? `<button class="btn btn-secondary btn-small" onclick="(${retryFn.toString()})()">Retry</button>` : ''}
+  </div>`;
+  container.classList.remove('hidden');
+}
+
+/* ================================================================
+   ONBOARDING
+   ================================================================ */
+document.getElementById('onboarding-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!requireApiKey()) return;
+
+  const profile = {
+    role: document.getElementById('ob-role').value.trim(),
+    goal_6m: document.getElementById('ob-goal-6m').value.trim(),
+    goal_1y: document.getElementById('ob-goal-1y').value.trim(),
+    goal_5y: document.getElementById('ob-goal-5y').value.trim(),
+    weakness: document.getElementById('ob-weakness').value.trim(),
+    hours: document.getElementById('ob-hours').value.trim(),
+    blockers: document.getElementById('ob-blockers').value.trim()
+  };
+
+  // Validate all fields
+  if (Object.values(profile).some(v => !v)) {
+    alert('Fill in every field. No shortcuts.');
+    return;
+  }
+
+  document.getElementById('ob-submit').classList.add('hidden');
+  document.getElementById('ob-loading').classList.remove('hidden');
+  document.getElementById('onboarding-form').style.pointerEvents = 'none';
+
+  const resultEl = document.getElementById('ob-result');
+  try {
+    const prompt = `This is a new coachee. Here's their intake form:\n\nRole: ${profile.role}\n6-month goal: ${profile.goal_6m}\n1-year goal: ${profile.goal_1y}\n5-year goal: ${profile.goal_5y}\nBiggest weakness: ${profile.weakness}\nHours/week: ${profile.hours}\nBlockers: ${profile.blockers}\n\nGive your "Coach's First Impression" — a brutally honest assessment of where they stand and what needs to change immediately. Be specific. Point out red flags, gaps between their goals and effort, and exactly what they need to hear. End with 3 immediate action items for their first week.`;
+
+    let impression = '';
+    resultEl.classList.remove('hidden');
+    resultEl.innerHTML = `<div class="coach-card"><div class="coach-label">🔥 Coach's First Impression</div><div id="ob-stream"></div></div>`;
+
+    impression = await AI.call('[ONBOARDING ASSESSMENT] This is the very first interaction. Be especially direct. Set the tone.', prompt, (chunk) => {
+      document.getElementById('ob-stream').innerHTML = renderMd(chunk);
+    });
+
+    profile.first_impression = impression;
+    profile.created_at = new Date().toISOString();
+    Storage.setProfile(profile);
+
+    document.getElementById('ob-loading').classList.add('hidden');
+    document.getElementById('ob-continue').classList.remove('hidden');
+  } catch (err) {
+    document.getElementById('ob-loading').classList.add('hidden');
+    document.getElementById('ob-submit').classList.remove('hidden');
+    document.getElementById('onboarding-form').style.pointerEvents = 'auto';
+    if (err.message === 'NO_API_KEY') {
+      navigate('settings');
+    } else {
+      showError(resultEl, err.message);
+    }
+  }
+});
+
+document.getElementById('ob-continue').addEventListener('click', () => {
+  document.querySelector('.bottom-nav').classList.remove('hidden');
+  navigate('home');
+});
+
+/* ================================================================
+   DAILY CHECK-IN
+   ================================================================ */
+// Energy slider live update
+document.getElementById('ci-energy').addEventListener('input', (e) => {
+  document.getElementById('ci-energy-val').textContent = e.target.value;
+});
+
+document.getElementById('checkin-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!requireApiKey()) return;
+
+  const yesterday = document.getElementById('ci-yesterday').value.trim();
+  const today = document.getElementById('ci-today').value.trim();
+  const energy = document.getElementById('ci-energy').value;
+  const commitmentEl = document.querySelector('input[name="ci-commitment"]:checked');
+
+  if (!yesterday || !today) { alert('Fill in both fields. Don\'t half-ass this.'); return; }
+  if (!commitmentEl) { alert('Did you keep your commitment? Answer honestly.'); return; }
+
+  const commitment = commitmentEl.value;
+  const answers = { yesterday, today, energy, commitment };
+
+  document.getElementById('ci-submit').disabled = true;
+  document.getElementById('ci-loading').classList.remove('hidden');
+
+  const resultEl = document.getElementById('ci-result');
+  try {
+    let extra = '';
+    if (commitment === 'No') extra = '[IMPORTANT: User FAILED their commitment. Be especially tough. No sympathy. Push hard.]';
+    else if (commitment === 'Partially') extra = '[User only partially kept their commitment. Call this out — partial effort gets partial results.]';
+
+    const userMsg = `Daily check-in:\n- Yesterday's accomplishments: ${yesterday}\n- Today's focus: ${today}\n- Energy level: ${energy}/10\n- Kept commitment: ${commitment}\n\nGive me your daily push. Keep it under 200 words. Be specific to what I wrote.`;
+
+    resultEl.classList.remove('hidden');
+    resultEl.innerHTML = `<div class="coach-card"><div class="coach-label">🔥 Coach Says</div><div id="ci-stream"></div></div>`;
+
+    const response = await AI.call(extra, userMsg, (chunk) => {
+      document.getElementById('ci-stream').innerHTML = renderMd(chunk);
+    });
+
+    // Save check-in
+    const checkins = Storage.getCheckins();
+    checkins.push({
+      id: Date.now(),
+      date: new Date().toISOString().split('T')[0],
+      answers,
+      ai_response: response
+    });
+    Storage.setCheckins(checkins);
+
+    // Reset form
+    document.getElementById('checkin-form').reset();
+    document.getElementById('ci-energy-val').textContent = '5';
+    document.getElementById('ci-energy').value = 5;
+    document.getElementById('ci-loading').classList.add('hidden');
+    document.getElementById('ci-submit').disabled = false;
+    renderCheckinHistory();
+  } catch (err) {
+    document.getElementById('ci-loading').classList.add('hidden');
+    document.getElementById('ci-submit').disabled = false;
+    if (err.message === 'NO_API_KEY') {
+      navigate('settings');
+    } else {
+      showError(resultEl, err.message);
+    }
+  }
+});
+
+function renderCheckinHistory() {
+  const container = document.getElementById('ci-history');
+  const checkins = Storage.getCheckins().slice(-7).reverse();
+  if (!checkins.length) {
+    container.innerHTML = '';
+    return;
+  }
+  container.innerHTML = `<h3 style="font-size:0.9rem;font-weight:700;color:#888;margin-bottom:12px;">Recent Check-ins</h3>` +
+    checkins.map(c => `
+      <div class="checkin-entry">
+        <div class="checkin-date">${formatDate(c.date)} • Energy: ${c.answers.energy}/10 • Commitment: ${c.answers.commitment}</div>
+        <div class="checkin-summary"><strong>Did:</strong> ${escHtml(c.answers.yesterday).substring(0, 120)}${c.answers.yesterday.length > 120 ? '...' : ''}</div>
+      </div>
+    `).join('');
+}
+
+/* ================================================================
+   GOALS
+   ================================================================ */
+function showGoalForm() { document.getElementById('goal-form-wrapper').classList.remove('hidden'); }
+function hideGoalForm() {
+  document.getElementById('goal-form-wrapper').classList.add('hidden');
+  document.getElementById('goal-title').value = '';
+  document.getElementById('goal-deadline').value = '';
+  document.getElementById('goal-milestones').value = '';
+}
+
+function saveGoal() {
+  const title = document.getElementById('goal-title').value.trim();
+  const deadline = document.getElementById('goal-deadline').value;
+  const milestonesRaw = document.getElementById('goal-milestones').value.trim();
+
+  if (!title) { alert('Give your goal a name.'); return; }
+  if (!deadline) { alert('Set a deadline. Goals without deadlines are just wishes.'); return; }
+
+  const milestones = milestonesRaw
+    ? milestonesRaw.split('\n').filter(m => m.trim()).map(m => ({ text: m.trim(), done: false }))
+    : [];
+
+  const goals = Storage.getGoals();
+  goals.push({
+    id: Date.now(),
+    title,
+    deadline,
+    milestones,
+    status: 'active',
+    created_at: new Date().toISOString()
+  });
+  Storage.setGoals(goals);
+  hideGoalForm();
+  renderGoals();
+}
+
+function toggleMilestone(goalId, milestoneIndex) {
+  const goals = Storage.getGoals();
+  const goal = goals.find(g => g.id === goalId);
+  if (goal && goal.milestones[milestoneIndex] !== undefined) {
+    goal.milestones[milestoneIndex].done = !goal.milestones[milestoneIndex].done;
+    Storage.setGoals(goals);
+    renderGoals();
+  }
+}
+
+function deleteGoal(goalId) {
+  if (!confirm('Delete this goal? Quitters quit.')) return;
+  const goals = Storage.getGoals().filter(g => g.id !== goalId);
+  Storage.setGoals(goals);
+  renderGoals();
+}
+
+async function reviewGoal(goalId) {
+  if (!requireApiKey()) return;
+  const goals = Storage.getGoals();
+  const goal = goals.find(g => g.id === goalId);
+  if (!goal) return;
+
+  const reviewEl = document.getElementById('goal-review-' + goalId);
+  reviewEl.classList.remove('hidden');
+  reviewEl.innerHTML = `<div class="coach-card" style="margin-top:10px;"><div class="coach-label">🔥 Coach Review</div><div class="loading-dots"><span></span><span></span><span></span></div></div>`;
+
+  const done = goal.milestones.filter(m => m.done).length;
+  const total = goal.milestones.length;
+  const daysLeft = Math.ceil((new Date(goal.deadline) - new Date()) / (1000*60*60*24));
+
+  const prompt = `Review my goal progress:\n- Goal: ${goal.title}\n- Deadline: ${goal.deadline} (${daysLeft} days left)\n- Milestones completed: ${done}/${total}\n- Milestones: ${goal.milestones.map((m, i) => `${i+1}. ${m.done ? '✅' : '❌'} ${m.text}`).join(', ')}\n\nAm I on track? Give me the hard truth in under 150 words. If I'm behind, tell me exactly what needs to happen this week.`;
+
+  try {
+    const response = await AI.call('[GOAL REVIEW] Evaluate if user is on track. Be brutally honest about pace and effort.', prompt, (chunk) => {
+      reviewEl.innerHTML = `<div class="coach-card" style="margin-top:10px;"><div class="coach-label">🔥 Coach Review</div><div>${renderMd(chunk)}</div></div>`;
+    });
+  } catch (err) {
+    showError(reviewEl, err.message);
+  }
+}
+
+function renderGoals() {
+  const container = document.getElementById('goals-list');
+  const emptyEl = document.getElementById('goals-empty');
+  const goals = Storage.getGoals();
+
+  if (!goals.length) {
+    container.innerHTML = '';
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+
+  container.innerHTML = goals.map(g => {
+    const done = g.milestones.filter(m => m.done).length;
+    const total = g.milestones.length || 1;
+    const pct = Math.round((done / total) * 100);
+    const daysLeft = Math.ceil((new Date(g.deadline) - new Date()) / (1000*60*60*24));
+    const overdue = daysLeft < 0;
+
+    return `
+      <div class="goal-card fade-in">
+        <div class="goal-title">${escHtml(g.title)}</div>
+        <div class="goal-meta">
+          Deadline: <span${overdue ? ' style="color:#ff6b6b"' : ''}>${formatDate(g.deadline)}${overdue ? ' (OVERDUE)' : ` (${daysLeft}d left)`}</span>
+          • ${done}/${g.milestones.length} milestones
+        </div>
+        <div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        ${g.milestones.length ? `<ul class="goal-milestones">
+          ${g.milestones.map((m, i) => `
+            <li onclick="toggleMilestone(${g.id}, ${i})">
+              <div class="milestone-check ${m.done ? 'done' : ''}"></div>
+              <span class="milestone-text ${m.done ? 'done' : ''}">${escHtml(m.text)}</span>
+            </li>
+          `).join('')}
+        </ul>` : ''}
+        <div class="goal-actions">
+          <button class="btn btn-secondary btn-small" onclick="reviewGoal(${g.id})">Coach Review</button>
+          <button class="btn btn-danger btn-small" onclick="deleteGoal(${g.id})">Delete</button>
+        </div>
+        <div id="goal-review-${g.id}" class="hidden"></div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ================================================================
+   WEEKLY REVIEW
+   ================================================================ */
+async function generateWeeklyReview() {
+  if (!requireApiKey()) return;
+
+  const checkins = Storage.getCheckins();
+  const last7 = checkins.filter(c => {
+    const d = new Date(c.date);
+    const now = new Date();
+    return (now - d) / (1000*60*60*24) <= 7;
+  });
+
+  if (last7.length < 2) {
+    alert('You need at least 2 check-ins from the past 7 days. You can\'t review a week you didn\'t show up for.');
+    return;
+  }
+
+  document.getElementById('weekly-btn').disabled = true;
+  document.getElementById('weekly-loading').classList.remove('hidden');
+  const resultEl = document.getElementById('weekly-result');
+
+  const checkinSummary = last7.map(c =>
+    `${c.date}: Did="${c.answers.yesterday}" | Focus="${c.answers.today}" | Energy=${c.answers.energy} | Commitment=${c.answers.commitment}`
+  ).join('\n');
+
+  const prompt = `Here are my check-ins from the past week:\n\n${checkinSummary}\n\nGive me a weekly review. Structure it as:\n1. **Week Score** (1-10, just the number)\n2. **Pattern Analysis** — identify slacking days, excuse patterns, strong days\n3. **Weekly Verdict** — frank, honest, ~100 words\n4. **3 Non-Negotiable Focus Areas for Next Week** — specific, actionable, no fluff`;
+
+  try {
+    resultEl.classList.remove('hidden');
+    resultEl.innerHTML = `<div class="coach-card"><div class="coach-label">🔥 Weekly Verdict</div><div id="weekly-stream"></div></div>`;
+
+    const response = await AI.call('[WEEKLY REVIEW] Score the week 1-10. Be honest about patterns. Set 3 non-negotiable focus areas for next week.', prompt, (chunk) => {
+      document.getElementById('weekly-stream').innerHTML = renderMd(chunk);
+    });
+
+    // Save review
+    const reviews = Storage.getWeeklyReviews();
+    reviews.push({
+      id: Date.now(),
+      date: new Date().toISOString().split('T')[0],
+      checkin_count: last7.length,
+      ai_response: response
+    });
+    Storage.setWeeklyReviews(reviews);
+
+    document.getElementById('weekly-loading').classList.add('hidden');
+    document.getElementById('weekly-btn').disabled = false;
+    renderWeeklyHistory();
+  } catch (err) {
+    document.getElementById('weekly-loading').classList.add('hidden');
+    document.getElementById('weekly-btn').disabled = false;
+    if (err.message === 'NO_API_KEY') {
+      navigate('settings');
+    } else {
+      showError(resultEl, err.message);
+    }
+  }
+}
+
+function renderWeeklyHistory() {
+  const container = document.getElementById('weekly-history');
+  const reviews = Storage.getWeeklyReviews().slice(-5).reverse();
+  if (!reviews.length) { container.innerHTML = ''; return; }
+  container.innerHTML = `<h3 style="font-size:0.9rem;font-weight:700;color:#888;margin-bottom:12px;">Past Reviews</h3>` +
+    reviews.map(r => `
+      <div class="checkin-entry">
+        <div class="checkin-date">${formatDate(r.date)} • ${r.checkin_count} check-ins</div>
+        <div class="checkin-summary">${renderMd(r.ai_response.substring(0, 200))}${r.ai_response.length > 200 ? '...' : ''}</div>
+      </div>
+    `).join('');
+}
+
+/* ================================================================
+   CHAT
+   ================================================================ */
+const chatMessagesEl = document.getElementById('chat-messages');
+const chatInputEl = document.getElementById('chat-input');
+const chatSendBtn = document.getElementById('chat-send');
+
+chatInputEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+
+async function sendChat() {
+  const msg = chatInputEl.value.trim();
+  if (!msg) return;
+  if (!requireApiKey()) return;
+
+  chatInputEl.value = '';
+  chatSendBtn.disabled = true;
+
+  // Add user bubble
+  const userBubble = document.createElement('div');
+  userBubble.className = 'chat-bubble user';
+  userBubble.textContent = msg;
+  chatMessagesEl.appendChild(userBubble);
+
+  // Add coach bubble (loading)
+  const coachBubble = document.createElement('div');
+  coachBubble.className = 'chat-bubble coach';
+  coachBubble.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+  chatMessagesEl.appendChild(coachBubble);
+  chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+
+  // Build message history (keep last 20 messages for context)
+  const history = Storage.getChatHistory();
+  history.push({ role: 'user', content: msg });
+
+  const messages = history.slice(-20);
+
+  try {
+    const response = await AI.call(
+      '[CHAT MODE] Stay in coach character. Be direct, contextual. Reference their profile and check-in history when relevant. Never be generic.',
+      messages,
+      (chunk) => {
+        coachBubble.innerHTML = renderMd(chunk);
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      }
+    );
+
+    history.push({ role: 'assistant', content: response });
+    Storage.setChatHistory(history);
+  } catch (err) {
+    if (err.message === 'NO_API_KEY') {
+      coachBubble.innerHTML = '<span style="color:#ff6b6b;">Set your API key in Settings first.</span>';
+    } else {
+      coachBubble.innerHTML = `<span style="color:#ff6b6b;">Error: ${escHtml(err.message)}</span>
+        <button class="btn btn-secondary btn-small" style="margin-top:8px;" onclick="this.parentElement.remove(); chatInputEl.value='${escHtml(msg).replace(/'/g, "\\'")}'; sendChat();">Retry</button>`;
+    }
+  }
+
+  chatSendBtn.disabled = false;
+  chatInputEl.focus();
+}
+
+/* ================================================================
+   SETTINGS
+   ================================================================ */
+function saveApiKey() {
+  const key = document.getElementById('settings-api-key').value.trim();
+  if (!key) { alert('Enter a valid API key.'); return; }
+  Storage.setApiKey(key);
+  document.getElementById('api-key-status').textContent = '✓ Key saved.';
+  document.getElementById('api-key-status').style.color = '#4caf50';
+}
+
+function renderSettings() {
+  const keyInput = document.getElementById('settings-api-key');
+  const stored = Storage.getApiKey();
+  if (stored) {
+    keyInput.value = stored;
+    document.getElementById('api-key-status').textContent = '✓ Key is set.';
+    document.getElementById('api-key-status').style.color = '#4caf50';
+  }
+
+  const profileEl = document.getElementById('settings-profile');
+  const p = Storage.getProfile();
+  if (p) {
+    profileEl.innerHTML = `
+      <div style="font-size:0.88rem;color:#ccc;line-height:1.7;">
+        <strong style="color:#fff;">${escHtml(p.role)}</strong><br>
+        6m: ${escHtml(p.goal_6m).substring(0, 80)}<br>
+        1y: ${escHtml(p.goal_1y).substring(0, 80)}<br>
+        Weakness: ${escHtml(p.weakness).substring(0, 80)}<br>
+        Hours/week: ${p.hours}
+      </div>
+    `;
+  } else {
+    profileEl.innerHTML = '<p style="color:#666;font-size:0.85rem;">No profile yet. Complete onboarding first.</p>';
+  }
+}
+
+function exportData() {
+  const data = {
+    profile: Storage.getProfile(),
+    checkins: Storage.getCheckins(),
+    goals: Storage.getGoals(),
+    weekly_reviews: Storage.getWeeklyReviews(),
+    chat_history: Storage.getChatHistory(),
+    exported_at: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `career-coach-export-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAllData() {
+  if (!confirm('This will delete ALL your data — profile, check-ins, goals, chat history. Are you sure?')) return;
+  if (!confirm('Last chance. Everything will be gone. Confirm?')) return;
+  Storage.clearAll();
+  location.reload();
+}
+
+/* ================================================================
+   UTILITY FUNCTIONS
+   ================================================================ */
+function escHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function formatDate(dateStr) {
+  try {
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch {
+    return dateStr;
+  }
+}
+
+/* ================================================================
+   APP INIT
+   ================================================================ */
+(function init() {
+  const profile = Storage.getProfile();
+  if (profile) {
+    // User has completed onboarding, show home
+    document.querySelector('.bottom-nav').classList.remove('hidden');
+    navigate('home');
+  } else {
+    // Show onboarding, hide nav
+    document.getElementById('page-onboarding').classList.add('active');
+    // If no API key, also show settings hint
+    if (!Storage.getApiKey()) {
+      document.querySelector('.bottom-nav').classList.remove('hidden');
+      // Still show onboarding but let them access settings
+    }
+  }
+})();
+</script>
+</body>
+</html>
